@@ -37,69 +37,74 @@
 
 <section id="planos" class="card">
     <h2>Planos oferecidos</h2>
-    <h3>Planos presenciais</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Plano</th>
-                <th>Duração</th>
-                <th>Descrição</th>
-                <th>Preço</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Plano Raiz</td>
-                <td>Mensal</td>
-                <td>Avaliação antropométrica, plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
-                <td>R$ 200,00</td>
-            </tr>
-            <tr>
-                <td>Plano Florescer</td>
-                <td>Trimestral</td>
-                <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
-                <td>R$ 540,00</td>
-            </tr>
-            <tr>
-                <td>Plano Plenitude</td>
-                <td>Semestral</td>
-                <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
-                <td>R$ 900,00</td>
-            </tr>
-        </tbody>
-    </table>
 
-        <h3>Planos online</h3>
-    <table>
-        <thead>
-        <tr>
-            <th>Plano</th>
-            <th>Duração</th>
-            <th>Descrição</th>
-            <th>Preço</th>
-        </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Plano Raiz</td>
-                <td>Mensal</td>
-                <td>Plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
-                <td>R$ 170,00</td>
-            </tr>
-            <tr>        
-                <td>Plano Florescer</td>
-                <td>Trimestral</td>
-                <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
-                <td>R$ 460,00</td>
-            </tr>
-            <tr>
-                <td>Plano Plenitude</td>
-                <td>Semestral</td>
-                <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
-                <td>R$ 760,00</td>
-            </tr>
-        </tbody>
-    </table>
+    <h3>Planos presenciais</h3>
+    <div class="tabela-rolagem" role="region" aria-label="Tabela de planos presenciais" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plano</th>
+                    <th>Duração</th>
+                    <th>Descrição</th>
+                    <th>Preço</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Plano Raiz</td>
+                    <td>Mensal</td>
+                    <td>Avaliação antropométrica, plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
+                    <td>R$ 200,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Florescer</td>
+                    <td>Trimestral</td>
+                    <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
+                    <td>R$ 540,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Plenitude</td>
+                    <td>Semestral</td>
+                    <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
+                    <td>R$ 900,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Planos online</h3>
+    <div class="tabela-rolagem" role="region" aria-label="Tabela de planos online" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plano</th>
+                    <th>Duração</th>
+                    <th>Descrição</th>
+                    <th>Preço</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Plano Raiz</td>
+                    <td>Mensal</td>
+                    <td>Plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
+                    <td>R$ 170,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Florescer</td>
+                    <td>Trimestral</td>
+                    <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
+                    <td>R$ 460,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Plenitude</td>
+                    <td>Semestral</td>
+                    <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
+                    <td>R$ 760,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </section>
 
 <section id="resultado">
@@ -120,77 +125,3 @@
     </div>
 
     <p id="resumo" class="resumo" aria-live="polite"></p>
-
-    <ul id="lista-planos"></ul>
-
-    <div id="painel-confirmacao" class="painel-escolha" role="group" aria-labelledby="titulo-confirmacao" hidden>
-        <h3 id="titulo-confirmacao">Confirmar plano</h3>
-        <p id="texto-confirmacao"></p>
-
-        <label for="observacao">Alguma observação para a Amanda? (opcional)</label>
-        <input type="text" id="observacao" maxlength="80">
-
-        <button type="button" id="botao-confirmar" class="botao">Adicionar ao meu pedido</button>
-        <button type="button" id="botao-cancelar">Cancelar</button>
-    </div>
-
-    <h3>Seu pedido</h3>
-    <p id="resumo-pedido" class="resumo" aria-live="polite"></p>
-    <ul id="lista-pedido"></ul>
-    <div id="area-whatsapp"></div>
-</section>
-
-<section id="saiba-mais">
-    <h2>Saiba mais</h2>
-
-    <!-- preload="auto" escolhido porque o vídeo já inicia automaticamente (autoplay + loop) assim que a página carrega,
-      funcionando como um banner visual contínuo de fundo. O vídeo é silencioso (muted) e o 
-      visitante pode pausar a qualquer momento através dos controles.
-     -->
-
-    <video autoplay controls loop muted preload="auto" poster="assets/images/posterfoodvideo.png" width="600">
-        <source src="assets/videos/foodprojetointegrador.webm" type="video/webm">
-        <source src="assets/videos/foodprojetointegrador.mp4" type="video/mp4">
-        Seu navegador não suporta a reprodução de vídeo.
-    </video>
-    <p>Confira um guia de alimentação popular, criado pelo Ministério da Saúde: <a href="https://www.gov.br/saude/pt-br/assuntos/saude-brasil/publicacoes-para-promocao-a-saude/guia_alimentar_populacao_brasileira_2ed.pdf" target="_blank" rel="noopener noreferrer">Ministério da Saúde</a></p>
-</section>
-
-<section>
-    <h2>Foto</h2>
-    <img src="assets/images/amanda.jpg" alt="Amanda Janine no consultório" width="300">
-</section>
-
-<section id="contato">
-    <h2>Entre em contato</h2>
-    <form>
-        <fieldset>
-            <legend>Fale comigo</legend>
-
-            <label for="nome">Nome completo:</label>
-            <input type="text" id="nome" name="nome" required minlength="3">
-
-            <label for="email">E-mail:</label>
-            <input type="email" id="email" name="email" required>
-
-            <label for="telefone">Telefone (WhatsApp):</label>
-            <input type="tel" id="telefone" name="telefone" pattern="[0-9]{10,11}">
-
-            <label for="mensagem">Mensagem:</label>
-            <textarea id="mensagem" name="mensagem"></textarea>
-
-            <button type="submit" class="botao">Enviar</button>
-        </fieldset>
-    </form>
-</section>
-</main>
-
-<footer>
-    <p>&copy; 2026 Amanda Janine Nutricionista. Todos os direitos reservados.</p>
-</footer>
-
-<script src="js/script.js" defer></script>
-</body>
-</html>
-
-
