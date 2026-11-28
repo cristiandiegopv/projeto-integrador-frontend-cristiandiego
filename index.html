@@ -103,7 +103,41 @@
 </section>
 
 <section id="resultado">
-    <h2>Análise dos planos</h2>
+    <h2>Escolha o seu plano</h2>
+
+    <div class="controles">
+        <label for="busca">Buscar pelo nome:</label>
+        <input type="search" id="busca" placeholder="Ex.: Raiz">
+
+        <label for="filtro-modalidade">Modalidade:</label>
+        <select id="filtro-modalidade">
+            <option value="todas">Todas</option>
+            <option value="presencial">Presencial</option>
+            <option value="online">Online</option>
+        </select>
+
+        <button type="button" id="botao-mensais" aria-pressed="false">Mostrar só planos mensais</button>
+    </div>
+
+    <p id="resumo" class="resumo" aria-live="polite"></p>
+
+    <ul id="lista-planos"></ul>
+
+    <div id="painel-confirmacao" class="painel-escolha" role="group" aria-labelledby="titulo-confirmacao" hidden>
+        <h3 id="titulo-confirmacao">Confirmar plano</h3>
+        <p id="texto-confirmacao"></p>
+
+        <label for="observacao">Alguma observação para a Amanda? (opcional)</label>
+        <input type="text" id="observacao" maxlength="80">
+
+        <button type="button" id="botao-confirmar" class="botao">Adicionar ao meu pedido</button>
+        <button type="button" id="botao-cancelar">Cancelar</button>
+    </div>
+
+    <h3>Seu pedido</h3>
+    <p id="resumo-pedido" class="resumo" aria-live="polite"></p>
+    <ul id="lista-pedido"></ul>
+    <div id="area-whatsapp"></div>
 </section>
 
 <section id="saiba-mais">

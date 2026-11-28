@@ -1,12 +1,42 @@
+/*
+  TEMA: planos de acompanhamento nutricional da Amanda Janine.
+
+  QUEM DISPARA O QUÊ:
+  - clique na seção #resultado (UM ouvinte para as duas listas) -> tratarCliqueResultado
+        "Escolher este plano" -> abrirConfirmacao  -> desenhar()
+        "Remover" (item do pedido) -> removerDoPedido -> desenhar()
+  - clique em "Adicionar ao meu pedido" -> confirmarPlano  -> desenhar()
+  - clique em "Cancelar" ou tecla Escape no painel -> fecharConfirmacao -> desenhar()
+  - digitar na busca (input) / mudar a modalidade (change) -> desenhar()
+  - clique em "Mostrar só planos mensais" -> tratarCliqueMensais -> desenhar()
+
+  A tela é sempre desenhada a partir dos arrays "planos" (catálogo, só leitura)
+  e "pedido" (itens escolhidos pelo visitante). Nada é salvo: o pedido existe
+  só na memória da página.
+*/
+
+// Número da nutricionista: só dígitos, com DDI 55 + DDD. TROQUE pelo número real.
+const NUMERO_WHATSAPP = "5583988392598";
+
 // ---------- DADOS ----------
-const catalogoPlanos = [
-    { nome: "Plano Raiz", modalidade: "presencial", preco: 200, duracaoMeses: 1 },
-    { nome: "Plano Florescer", modalidade: "presencial", preco: 540, duracaoMeses: 3 },
-    { nome: "Plano Plenitude", modalidade: "presencial", preco: 900, duracaoMeses: 6 },
-    { nome: "Plano Raiz", modalidade: "online", preco: 170, duracaoMeses: 1 },
-    { nome: "Plano Florescer", modalidade: "online", preco: 460, duracaoMeses: 3 },
-    { nome: "Plano Plenitude", modalidade: "online", preco: 760, duracaoMeses: 6 }
+const planos = [
+    { id: 1, nome: "Plano Raiz", modalidade: "presencial", preco: 200, duracaoMeses: 1 },
+    { id: 2, nome: "Plano Florescer", modalidade: "presencial", preco: 540, duracaoMeses: 3 },
+    { id: 3, nome: "Plano Plenitude", modalidade: "presencial", preco: 900, duracaoMeses: 6 },
+    { id: 4, nome: "Plano Raiz", modalidade: "online", preco: 170, duracaoMeses: 1 },
+    { id: 5, nome: "Plano Florescer", modalidade: "online", preco: 460, duracaoMeses: 3 },
+    { id: 6, nome: "Plano Plenitude", modalidade: "online", preco: 760, duracaoMeses: 6 }
 ];
+
+// Itens escolhidos pelo visitante: { id, planoId, observacao }
+const pedido = [];
+
+// Estado da tela que não vem do HTML
+const estado = {
+    apenasMensais: false,
+    planoEmConfirmacaoId: null,
+    proximoIdPedido: 1
+};
 
 const rotulosFaixa = {
     economico: "Econômico",
@@ -14,15 +44,13 @@ const rotulosFaixa = {
     premium: "Premium"
 };
 
-// ---------- FUNÇÕES QUE CALCULAM ----------
+// ---------- FUNÇÕES QUE CALCULAM (não mexem na página) ----------
 
-// Processa: devolve o preço por mês. O desconto é opcional (valor padrão 0).
 function calcularPrecoMensal(preco, meses, desconto = 0) {
     const precoComDesconto = preco - preco * desconto;
     return precoComDesconto / meses;
 }
 
-// Classifica: devolve a faixa, testando da menor para a maior.
 function classificarFaixa(precoMensal) {
     if (precoMensal <= 140) {
         return "economico";
@@ -33,26 +61,103 @@ function classificarFaixa(precoMensal) {
     }
 }
 
-// Formata: número vira texto em reais (ex.: R$ 180,00).
 function formatarPreco(valor) {
     return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-// Resume: média do preço mensal, usando reduce.
-function calcularMediaMensal(planos) {
-    if (planos.length === 0) {
+function calcularMediaMensal(lista) {
+    if (lista.length === 0) {
         return 0;
     }
-    const soma = planos.reduce((acumulado, plano) => acumulado + plano.precoMensal, 0);
-    return soma / planos.length;
+    const soma = lista.reduce((acumulado, plano) => acumulado + plano.precoMensal, 0);
+    return soma / lista.length;
 }
+
+// Devolve um plano completo (com preço mensal e faixa), sem alterar o original.
+function enriquecerPlano(plano) {
+    const precoMensal = calcularPrecoMensal(plano.preco, plano.duracaoMeses);
+    return {
+        id: plano.id,
+        nome: plano.nome,
+        modalidade: plano.modalidade,
+        preco: plano.preco,
+        duracaoMeses: plano.duracaoMeses,
+        precoMensal: precoMensal,
+        faixa: classificarFaixa(precoMensal)
+    };
+}
+
+function correspondeAoFiltro(plano, termo, modalidade, apenasMensais) {
+    const nomeConfere = plano.nome.toLowerCase().includes(termo);
+    const modalidadeConfere = modalidade === "todas" || plano.modalidade === modalidade;
+    const mensalConfere = apenasMensais === false || plano.duracaoMeses === 1;
+    return nomeConfere && modalidadeConfere && mensalConfere;
+}
+
+function montarTextoResumo(visiveis, total) {
+    if (visiveis.length === 0) {
+        return "Nenhum plano encontrado com esses filtros.";
+    }
+    const media = calcularMediaMensal(visiveis);
+    return `Mostrando ${visiveis.length} de ${total} planos. Preço mensal médio: ${formatarPreco(media)}.`;
+}
+
+// Junta cada item do pedido com os dados do plano correspondente
+function montarItensDoPedido(itensPedido, catalogo) {
+    return itensPedido.map((item) => ({
+        id: item.id,
+        plano: catalogo.find((plano) => plano.id === item.planoId),
+        observacao: item.observacao
+    }));
+}
+
+function montarTextoPedido(itens) {
+    if (itens.length === 0) {
+        return "Seu pedido está vazio. Escolha um plano na lista.";
+    }
+    const total = itens.reduce((acumulado, item) => acumulado + item.plano.preco, 0);
+    const palavra = itens.length === 1 ? "plano" : "planos";
+    return `Seu pedido tem ${itens.length} ${palavra}. Soma dos valores: ${formatarPreco(total)}.`;
+}
+
+function montarMensagemWhatsapp(itens) {
+    const linhas = itens.map((item, indice) => {
+        let linha = `${indice + 1}) ${item.plano.nome} (${item.plano.modalidade}) - ${formatarPreco(item.plano.preco)}`;
+        if (item.observacao !== "") {
+            linha += ` | Obs.: ${item.observacao}`;
+        }
+        return linha;
+    });
+    return `Olá, Amanda! Tenho interesse nos seguintes planos:\n${linhas.join("\n")}\nPodemos conversar?`;
+}
+
+function montarLinkWhatsapp(itens) {
+    return `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(montarMensagemWhatsapp(itens))}`;
+}
+
+// ---------- ELEMENTOS DA PÁGINA ----------
+const secaoResultado = document.querySelector("#resultado");
+const lista = document.querySelector("#lista-planos");
+const textoResumo = document.querySelector("#resumo");
+const campoBusca = document.querySelector("#busca");
+const seletorModalidade = document.querySelector("#filtro-modalidade");
+const botaoMensais = document.querySelector("#botao-mensais");
+const painelConfirmacao = document.querySelector("#painel-confirmacao");
+const textoConfirmacao = document.querySelector("#texto-confirmacao");
+const campoObservacao = document.querySelector("#observacao");
+const botaoConfirmar = document.querySelector("#botao-confirmar");
+const botaoCancelar = document.querySelector("#botao-cancelar");
+const listaPedido = document.querySelector("#lista-pedido");
+const textoResumoPedido = document.querySelector("#resumo-pedido");
+const areaWhatsapp = document.querySelector("#area-whatsapp");
 
 // ---------- FUNÇÕES QUE MEXEM NA PÁGINA ----------
 
-// Monta o elemento de UM plano e devolve (não insere em lugar nenhum).
+// Cria o <li> de UM plano. Texto sempre via textContent (nunca innerHTML).
 function criarElementoPlano(plano) {
-    const item = document.createElement("article");
+    const item = document.createElement("li");
     item.classList.add("plano-item", `faixa-${plano.faixa}`);
+    item.dataset.id = String(plano.id);
 
     const titulo = document.createElement("h3");
     titulo.textContent = `${plano.nome} (${plano.modalidade})`;
@@ -63,50 +168,224 @@ function criarElementoPlano(plano) {
     const rotulo = document.createElement("p");
     rotulo.textContent = `Faixa: ${rotulosFaixa[plano.faixa]}`;
 
-    item.append(titulo, detalhe, rotulo);
+    const botaoEscolher = document.createElement("button");
+    botaoEscolher.type = "button";
+    botaoEscolher.dataset.acao = "escolher";
+    botaoEscolher.setAttribute("aria-expanded", String(plano.id === estado.planoEmConfirmacaoId));
+    botaoEscolher.setAttribute("aria-controls", "painel-confirmacao");
+    botaoEscolher.setAttribute("aria-label", `Escolher este plano: ${plano.nome} (${plano.modalidade})`);
+    botaoEscolher.textContent = "Escolher este plano";
+
+    item.append(titulo, detalhe, rotulo, botaoEscolher);
     return item;
 }
 
-// Monta a linha de resumo e devolve.
-function criarResumo(planos) {
-    const media = calcularMediaMensal(planos);
-    const qtdPremium = planos.filter((plano) => plano.faixa === "premium").length;
+// Cria o <li> de UM item do pedido (com o botão Remover).
+function criarElementoPedido(item) {
+    const elemento = document.createElement("li");
+    elemento.classList.add("pedido-item");
+    elemento.dataset.id = String(item.id);
 
-    const resumo = document.createElement("p");
-    resumo.classList.add("resumo");
-    resumo.textContent = `${planos.length} planos analisados. Preço mensal médio: ${formatarPreco(media)}. Planos na faixa premium: ${qtdPremium}.`;
-    return resumo;
+    const descricao = document.createElement("p");
+    descricao.textContent = `${item.plano.nome} (${item.plano.modalidade}) - ${formatarPreco(item.plano.preco)}`;
+    elemento.append(descricao);
+
+    if (item.observacao !== "") {
+        const obs = document.createElement("p");
+        obs.textContent = `Observação: ${item.observacao}`;
+        elemento.append(obs);
+    }
+
+    const botaoRemover = document.createElement("button");
+    botaoRemover.type = "button";
+    botaoRemover.dataset.acao = "remover";
+    botaoRemover.setAttribute("aria-label", `Remover do pedido: ${item.plano.nome} (${item.plano.modalidade})`);
+    botaoRemover.textContent = "Remover";
+    elemento.append(botaoRemover);
+
+    return elemento;
 }
 
-// Insere o resumo e um elemento por plano dentro da área.
-function mostrarResultado(area, planos) {
-    area.append(criarResumo(planos));
-    for (const plano of planos) {
-        area.append(criarElementoPlano(plano));
+function desenharPainelConfirmacao() {
+    const plano = planos.find((p) => p.id === estado.planoEmConfirmacaoId);
+
+    if (plano === undefined) {
+        painelConfirmacao.hidden = true;
+        return;
+    }
+
+    textoConfirmacao.textContent = `Você escolheu o ${plano.nome} (${plano.modalidade}), por ${formatarPreco(plano.preco)}. Deseja adicioná-lo ao seu pedido?`;
+    painelConfirmacao.hidden = false;
+}
+
+function desenharPedido() {
+    const itens = montarItensDoPedido(pedido, planos);
+
+    listaPedido.replaceChildren(...itens.map(criarElementoPedido));
+    textoResumoPedido.textContent = montarTextoPedido(itens);
+
+    if (itens.length === 0) {
+        areaWhatsapp.replaceChildren();
+        return;
+    }
+
+    const link = document.createElement("a");
+    link.href = montarLinkWhatsapp(itens);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.classList.add("botao");
+    link.textContent = "Enviar pedido para a Amanda no WhatsApp";
+    areaWhatsapp.replaceChildren(link);
+}
+
+// Redesenha tudo a partir dos arrays, respeitando os filtros.
+function desenhar() {
+    const termo = campoBusca.value.trim().toLowerCase();
+    const modalidade = seletorModalidade.value;
+
+    // map e filter criam arrays NOVOS, então o sort não altera "planos"
+    const visiveis = planos
+        .map(enriquecerPlano)
+        .filter((plano) => correspondeAoFiltro(plano, termo, modalidade, estado.apenasMensais))
+        .sort((a, b) => a.precoMensal - b.precoMensal);
+
+    lista.replaceChildren(...visiveis.map(criarElementoPlano));
+    textoResumo.textContent = montarTextoResumo(visiveis, planos.length);
+    desenharPainelConfirmacao();
+    desenharPedido();
+}
+
+// Devolve o foco ao botão "Escolher" do plano (ou à busca, se ele não estiver visível)
+function devolverFoco(planoId) {
+    const botao = lista.querySelector(`li[data-id="${planoId}"] button[data-acao="escolher"]`);
+    if (botao !== null) {
+        botao.focus();
+    } else {
+        campoBusca.focus();
     }
 }
 
-// ---------- USO ----------
+// ---------- AÇÕES ----------
 
-const planosAnalisados = catalogoPlanos.map((plano) => {
-    const precoMensal = calcularPrecoMensal(plano.preco, plano.duracaoMeses);
-    return {
-        nome: plano.nome,
-        modalidade: plano.modalidade,
-        preco: plano.preco,
-        duracaoMeses: plano.duracaoMeses,
-        precoMensal: precoMensal,
-        faixa: classificarFaixa(precoMensal)
-    };
-});
+function abrirConfirmacao(planoId) {
+    estado.planoEmConfirmacaoId = planoId;
+    campoObservacao.value = "";
+    desenhar();
+    campoObservacao.focus();
+}
 
-// sort altera o array, então ordenamos uma CÓPIA (slice) e o original fica intacto
-const planosOrdenados = planosAnalisados.slice().sort((a, b) => a.precoMensal - b.precoMensal);
+function fecharConfirmacao() {
+    const planoId = estado.planoEmConfirmacaoId;
+    if (planoId === null) {
+        return;
+    }
+    estado.planoEmConfirmacaoId = null;
+    desenhar();
+    devolverFoco(planoId);
+}
 
-const areaResultado = document.querySelector("#resultado");
+function confirmarPlano() {
+    const planoId = estado.planoEmConfirmacaoId;
+    if (planoId === null) {
+        return;
+    }
 
-if (areaResultado === null) {
-    console.error("Área #resultado não encontrada no HTML.");
+    const observacao = campoObservacao.value.trim();
+    const existente = pedido.find((item) => item.planoId === planoId);
+
+    if (existente !== undefined) {
+        existente.observacao = observacao;
+    } else {
+        pedido.push({ id: estado.proximoIdPedido, planoId: planoId, observacao: observacao });
+        estado.proximoIdPedido++;
+    }
+
+    estado.planoEmConfirmacaoId = null;
+    desenhar();
+
+    // Depois de confirmar, o próximo passo é enviar o pedido: levamos o foco (e a tela) até o link
+    const linkWhatsapp = areaWhatsapp.querySelector("a");
+    if (linkWhatsapp !== null) {
+        linkWhatsapp.focus();
+        linkWhatsapp.scrollIntoView({ block: "center" });
+    }
+}
+
+function removerDoPedido(idItem) {
+    const indice = pedido.findIndex((item) => item.id === idItem);
+    if (indice === -1) {
+        return;
+    }
+    pedido.splice(indice, 1);
+    desenhar();
+    campoBusca.focus();
+}
+
+// ---------- OUVINTES (funções nomeadas) ----------
+
+// Delegação: UM ouvinte na seção atende os botões das DUAS listas,
+// inclusive os criados depois (itens novos do pedido).
+function tratarCliqueResultado(evento) {
+    const botao = evento.target.closest("button[data-acao]");
+    if (botao === null) {
+        return;
+    }
+    const item = botao.closest("li[data-id]");
+    if (item === null) {
+        return;
+    }
+
+    const id = Number(item.dataset.id);
+    const acao = botao.dataset.acao;
+
+    if (acao === "escolher") {
+        abrirConfirmacao(id);
+    } else if (acao === "remover") {
+        removerDoPedido(id);
+    }
+}
+
+function tratarCliqueMensais() {
+    estado.apenasMensais = !estado.apenasMensais;
+    botaoMensais.setAttribute("aria-pressed", String(estado.apenasMensais));
+    desenhar();
+}
+
+function tratarTeclaPainel(evento) {
+    if (evento.key === "Escape") {
+        fecharConfirmacao();
+    }
+}
+
+// ---------- INICIALIZAÇÃO (cada recurso registra seus ouvintes UMA vez) ----------
+
+function iniciarListas() {
+    secaoResultado.addEventListener("click", tratarCliqueResultado);
+}
+
+function iniciarFiltros() {
+    campoBusca.addEventListener("input", desenhar);
+    seletorModalidade.addEventListener("change", desenhar);
+    botaoMensais.addEventListener("click", tratarCliqueMensais);
+}
+
+function iniciarPainel() {
+    botaoConfirmar.addEventListener("click", confirmarPlano);
+    botaoCancelar.addEventListener("click", fecharConfirmacao);
+    painelConfirmacao.addEventListener("keydown", tratarTeclaPainel);
+}
+
+const elementosNecessarios = [
+    secaoResultado, lista, textoResumo, campoBusca, seletorModalidade, botaoMensais,
+    painelConfirmacao, textoConfirmacao, campoObservacao, botaoConfirmar, botaoCancelar,
+    listaPedido, textoResumoPedido, areaWhatsapp
+];
+
+if (elementosNecessarios.includes(null)) {
+    console.error("Algum elemento da seção #resultado não foi encontrado no HTML.");
 } else {
-    mostrarResultado(areaResultado, planosOrdenados);
+    iniciarListas();
+    iniciarFiltros();
+    iniciarPainel();
+    desenhar();
 }
