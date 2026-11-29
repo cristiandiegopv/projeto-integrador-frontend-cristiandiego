@@ -14,11 +14,11 @@ Projeto Integrador da disciplina de Desenvolvimento Front-end para Web.
 
 **Desktop**
 
-![Página em desktop](assets/images/print_desktop.png)
+<img src="assets/images/print_desktop.png" alt="Página inicial em desktop" width="700">
 
 **Celular**
 
-![Página em celular](assets/images/print_celular.png)
+<img src="assets/images/print_celular.png" alt="Página inicial em celular" width="280">
 
 ## Estrutura de pastas
 
