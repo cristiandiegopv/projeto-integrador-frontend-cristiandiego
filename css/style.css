@@ -156,6 +156,207 @@ footer p {
     background-color: var(--cor-primaria);
     color: var(--cor-texto-claro);
     padding: var(--espacamento-padrao);
+    border: 2px solid transparent;
     border-radius: var(--raio-borda);
-    transition: transform 0.2s;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+/*
+  Pseudo-classe estrutural :first-child, usada de forma intencional para destacar
+  a primeira área de atuação com uma borda, sem depender do mouse. A borda é
+  transparente nos outros cards para que todos tenham o mesmo tamanho.
+*/
+.grade-areas li:first-child {
+    border-color: var(--cor-secundaria);
+    font-weight: bold;
+}
+
+/*
+  Animação de hover com transform em vez de margin, width ou height. O transform
+  não altera o espaço que o elemento ocupa na página, então não força o navegador
+  a recalcular o layout (reflow) dos elementos vizinhos. O efeito fica mais fluido
+  e mais barato para o navegador. No hover o card também muda de cor.
+*/
+.grade-areas li:hover {
+    transform: translateY(-4px);
+    background-color: var(--cor-secundaria);
+    color: var(--cor-primaria);
+}
+
+/* ===== Resultado da análise (classes aplicadas pelo JavaScript) ===== */
+.plano-item {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: var(--raio-borda);
+    padding: var(--espacamento-padrao);
+    margin-bottom: var(--espacamento-padrao);
+}
+
+.plano-item h3,
+.plano-item p {
+    margin: 0 0 0.5rem;
+}
+
+.faixa-economico {
+    border-left: 8px solid var(--cor-secundaria);
+}
+
+.faixa-intermediario {
+    border-left: 8px solid #f4a261;
+}
+
+.faixa-premium {
+    border-left: 8px solid var(--cor-primaria);
+}
+
+.resumo {
+    font-weight: bold;
+}
+
+.legenda {
+    font-size: 0.875rem;
+    color: #555;
+}
+
+/* ===== Controles e ações da lista de planos ===== */
+.controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: var(--espacamento-padrao);
+}
+
+.plano-item button,
+.pedido-item button,
+#botao-mensais,
+#botao-cancelar {
+    padding: 0.5rem 1rem;
+    margin-right: 0.5rem;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: var(--raio-borda);
+    cursor: pointer;
+}
+
+/* A aparência segue os atributos que o JavaScript atualiza */
+button[aria-pressed="true"],
+button[aria-expanded="true"] {
+    background-color: var(--cor-secundaria);
+    color: var(--cor-primaria);
+    font-weight: bold;
+}
+
+/* Foco visível para quem navega com o teclado */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+    outline: 3px solid #f4a261;
+    outline-offset: 2px;
+}
+
+/* ===== Pedido e painel de confirmação ===== */
+.painel-escolha {
+    margin: var(--espacamento-padrao) 0;
+    padding: var(--espacamento-padrao);
+    border: 2px dashed var(--cor-secundaria);
+    border-radius: var(--raio-borda);
+}
+
+.painel-escolha label,
+.painel-escolha input {
+    display: block;
+}
+
+.painel-escolha input {
+    width: 100%;
+    margin-bottom: var(--espacamento-padrao);
+}
+
+.pedido-item {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: var(--raio-borda);
+    padding: var(--espacamento-padrao);
+    margin-bottom: 0.5rem;
+}
+
+.pedido-item p {
+    margin: 0 0 0.5rem;
+}
+
+/*
+  O a:link global (verde) tem mais especificidade que .botao sozinho, e deixaria
+  o texto verde sobre fundo verde. Combinar a.botao com o estado do link vence a disputa.
+*/
+a.botao:link,
+a.botao:visited,
+a.botao:hover,
+a.botao:active {
+    color: var(--cor-primaria);
+    text-decoration: none;
+}
+
+/* ===== Responsividade (celular) ===== */
+img,
+video {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--raio-borda);
+}
+
+/* A tabela rola dentro da própria caixa, sem estourar a largura da página */
+.tabela-rolagem {
+    overflow-x: auto;
+}
+
+.tabela-rolagem table {
+    min-width: 40rem;
+}
+
+.tabela-rolagem:focus-visible {
+    outline: 3px solid #f4a261;
+    outline-offset: 2px;
+}
+
+main {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: var(--espacamento-padrao);
+}
+
+/* ===== Formulário de contato ===== */
+#contato fieldset {
+    border: 1px solid var(--cor-secundaria);
+    border-radius: var(--raio-borda);
+    padding: var(--espacamento-padrao);
+}
+
+#contato legend {
+    font-weight: bold;
+    padding: 0 0.5rem;
+}
+
+#contato label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+#contato input,
+#contato textarea {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: var(--espacamento-padrao);
+    border: 1px solid #999;
+    border-radius: var(--raio-borda);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+#contato textarea {
+    min-height: 8rem;
+    resize: vertical;
 }
