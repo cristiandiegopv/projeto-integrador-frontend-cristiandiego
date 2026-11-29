@@ -37,69 +37,74 @@
 
 <section id="planos" class="card">
     <h2>Planos oferecidos</h2>
-    <h3>Planos presenciais</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Plano</th>
-                <th>Duração</th>
-                <th>Descrição</th>
-                <th>Preço</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Plano Raiz</td>
-                <td>Mensal</td>
-                <td>Avaliação antropométrica, plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
-                <td>R$ 200,00</td>
-            </tr>
-            <tr>
-                <td>Plano Florescer</td>
-                <td>Trimestral</td>
-                <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
-                <td>R$ 540,00</td>
-            </tr>
-            <tr>
-                <td>Plano Plenitude</td>
-                <td>Semestral</td>
-                <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
-                <td>R$ 900,00</td>
-            </tr>
-        </tbody>
-    </table>
 
-        <h3>Planos online</h3>
-    <table>
-        <thead>
-        <tr>
-            <th>Plano</th>
-            <th>Duração</th>
-            <th>Descrição</th>
-            <th>Preço</th>
-        </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Plano Raiz</td>
-                <td>Mensal</td>
-                <td>Plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
-                <td>R$ 170,00</td>
-            </tr>
-            <tr>        
-                <td>Plano Florescer</td>
-                <td>Trimestral</td>
-                <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
-                <td>R$ 460,00</td>
-            </tr>
-            <tr>
-                <td>Plano Plenitude</td>
-                <td>Semestral</td>
-                <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
-                <td>R$ 760,00</td>
-            </tr>
-        </tbody>
-    </table>
+    <h3>Planos presenciais</h3>
+    <div class="tabela-rolagem" role="region" aria-label="Tabela de planos presenciais" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plano</th>
+                    <th>Duração</th>
+                    <th>Descrição</th>
+                    <th>Preço</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Plano Raiz</td>
+                    <td>Mensal</td>
+                    <td>Avaliação antropométrica, plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
+                    <td>R$ 200,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Florescer</td>
+                    <td>Trimestral</td>
+                    <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
+                    <td>R$ 540,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Plenitude</td>
+                    <td>Semestral</td>
+                    <td>Avaliação antropométrica, plano alimentar personalizado, ajustes conforme evolução e suporte via whatsapp.</td>
+                    <td>R$ 900,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Planos online</h3>
+    <div class="tabela-rolagem" role="region" aria-label="Tabela de planos online" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plano</th>
+                    <th>Duração</th>
+                    <th>Descrição</th>
+                    <th>Preço</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Plano Raiz</td>
+                    <td>Mensal</td>
+                    <td>Plano alimentar personalizado, orientações individualizadas, suporte para dúvidas sobre o plano.</td>
+                    <td>R$ 170,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Florescer</td>
+                    <td>Trimestral</td>
+                    <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
+                    <td>R$ 460,00</td>
+                </tr>
+                <tr>
+                    <td>Plano Plenitude</td>
+                    <td>Semestral</td>
+                    <td>Plano alimentar personalizado, orientações individualizadas, suporte via whatsapp.</td>
+                    <td>R$ 760,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </section>
 
 <section id="resultado">
@@ -120,6 +125,7 @@
     </div>
 
     <p id="resumo" class="resumo" aria-live="polite"></p>
+    <p class="legenda">Faixas pelo valor mensal: verde = econômico (até R$ 140), laranja = intermediário (até R$ 175), verde-escuro = premium (acima disso).</p>
 
     <ul id="lista-planos"></ul>
 
@@ -192,5 +198,3 @@
 <script src="js/script.js" defer></script>
 </body>
 </html>
-
-

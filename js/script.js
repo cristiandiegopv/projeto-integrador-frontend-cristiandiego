@@ -1,11 +1,30 @@
 /*
+  PLANEJAMENTO
   TEMA: planos de acompanhamento nutricional da Amanda Janine.
+
+  ENTRADA: busca por nome, modalidade, filtro de planos mensais, plano
+  escolhido e observação opcional (tudo digitado ou clicado na página).
+
+  PROCESSAMENTO: calcular o preço mensal de cada plano, classificar em
+  faixa (econômico, intermediário, premium), descrever a modalidade,
+  filtrar a lista, somar o pedido e achar o plano online de menor mensalidade.
+
+  SAÍDA: cards de planos, resumo da lista, pedido do visitante e link
+  do WhatsApp com a mensagem pronta.
+
+  PSEUDOCÓDIGO:
+  1. Criar a lista de planos
+  2. Para cada plano: calcular preço mensal e faixa (map)
+  3. Aplicar busca e filtros (filter) e ordenar uma cópia (sort)
+  4. Desenhar os cards e o resumo
+  5. Ao escolher um plano: confirmar e adicionar ao pedido
+  6. Somar o pedido e montar o link do WhatsApp
 
   QUEM DISPARA O QUÊ:
   - clique na seção #resultado (UM ouvinte para as duas listas) -> tratarCliqueResultado
-        "Escolher este plano" -> abrirConfirmacao  -> desenhar()
+        "Escolher este plano" -> abrirConfirmacao -> desenhar()
         "Remover" (item do pedido) -> removerDoPedido -> desenhar()
-  - clique em "Adicionar ao meu pedido" -> confirmarPlano  -> desenhar()
+  - clique em "Adicionar ao meu pedido" -> confirmarPlano -> desenhar() e foco no link do WhatsApp
   - clique em "Cancelar" ou tecla Escape no painel -> fecharConfirmacao -> desenhar()
   - digitar na busca (input) / mudar a modalidade (change) -> desenhar()
   - clique em "Mostrar só planos mensais" -> tratarCliqueMensais -> desenhar()
@@ -16,7 +35,7 @@
 */
 
 // Número da nutricionista: só dígitos, com DDI 55 + DDD. TROQUE pelo número real.
-const NUMERO_WHATSAPP = "5583988392598";
+const NUMERO_WHATSAPP = "5583999999999";
 
 // ---------- DADOS ----------
 const planos = [
@@ -46,11 +65,17 @@ const rotulosFaixa = {
 
 // ---------- FUNÇÕES QUE CALCULAM (não mexem na página) ----------
 
+/*
+  ESCOPO LOCAL: "precoComDesconto" só existe dentro desta função. Fora dela,
+  usar esse nome daria erro. Já os parâmetros (preco, meses, desconto) também
+  são locais: cada chamada tem os seus.
+*/
 function calcularPrecoMensal(preco, meses, desconto = 0) {
     const precoComDesconto = preco - preco * desconto;
     return precoComDesconto / meses;
 }
 
+// Classifica em três faixas, testando do menor limite para o maior
 function classificarFaixa(precoMensal) {
     if (precoMensal <= 140) {
         return "economico";
@@ -61,16 +86,57 @@ function classificarFaixa(precoMensal) {
     }
 }
 
+// switch: uma descrição para cada modalidade, com break em todos os cases e default
+function descreverModalidade(modalidade) {
+    let descricao = "";
+    switch (modalidade) {
+        case "presencial":
+            descricao = "Inclui avaliação antropométrica.";
+            break;
+        case "online":
+            descricao = "Atendimento a distância.";
+            break;
+        default:
+            descricao = "Modalidade não informada.";
+            break;
+    }
+    return descricao;
+}
+
 function formatarPreco(valor) {
     return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+// reduce: soma os preços mensais e divide pela quantidade
 function calcularMediaMensal(lista) {
     if (lista.length === 0) {
         return 0;
     }
     const soma = lista.reduce((acumulado, plano) => acumulado + plano.precoMensal, 0);
     return soma / lista.length;
+}
+
+// for...of com acumulador: soma o valor dos planos do pedido
+function somarPedido(itens) {
+    let total = 0;
+    for (const item of itens) {
+        total += item.plano.preco;
+    }
+    return total;
+}
+
+/*
+  while: percorre a lista até achar o primeiro plano da modalidade pedida.
+  A condição é atualizada DENTRO do laço (i++), senão ele nunca terminaria.
+  Como a lista chega ordenada por preço mensal, o primeiro encontrado é o de
+  menor mensalidade.
+*/
+function buscarPrimeiroPorModalidade(lista, modalidade) {
+    let i = 0;
+    while (i < lista.length && lista[i].modalidade !== modalidade) {
+        i++;
+    }
+    return i < lista.length ? lista[i] : null;
 }
 
 // Devolve um plano completo (com preço mensal e faixa), sem alterar o original.
@@ -99,7 +165,13 @@ function montarTextoResumo(visiveis, total) {
         return "Nenhum plano encontrado com esses filtros.";
     }
     const media = calcularMediaMensal(visiveis);
-    return `Mostrando ${visiveis.length} de ${total} planos. Preço mensal médio: ${formatarPreco(media)}.`;
+    let texto = `Mostrando ${visiveis.length} de ${total} planos. Preço mensal médio: ${formatarPreco(media)}.`;
+
+    const menorMensalidade = buscarPrimeiroPorModalidade(visiveis, "online");
+    if (menorMensalidade !== null) {
+        texto += ` Menor mensalidade online: ${menorMensalidade.nome}.`;
+    }
+    return texto;
 }
 
 // Junta cada item do pedido com os dados do plano correspondente
@@ -115,9 +187,8 @@ function montarTextoPedido(itens) {
     if (itens.length === 0) {
         return "Seu pedido está vazio. Escolha um plano na lista.";
     }
-    const total = itens.reduce((acumulado, item) => acumulado + item.plano.preco, 0);
     const palavra = itens.length === 1 ? "plano" : "planos";
-    return `Seu pedido tem ${itens.length} ${palavra}. Soma dos valores: ${formatarPreco(total)}.`;
+    return `Seu pedido tem ${itens.length} ${palavra}. Soma dos valores: ${formatarPreco(somarPedido(itens))}.`;
 }
 
 function montarMensagemWhatsapp(itens) {
@@ -165,6 +236,9 @@ function criarElementoPlano(plano) {
     const detalhe = document.createElement("p");
     detalhe.textContent = `${formatarPreco(plano.preco)} | Duração (meses): ${plano.duracaoMeses} | ${formatarPreco(plano.precoMensal)} por mês`;
 
+    const descricao = document.createElement("p");
+    descricao.textContent = descreverModalidade(plano.modalidade);
+
     const rotulo = document.createElement("p");
     rotulo.textContent = `Faixa: ${rotulosFaixa[plano.faixa]}`;
 
@@ -176,7 +250,7 @@ function criarElementoPlano(plano) {
     botaoEscolher.setAttribute("aria-label", `Escolher este plano: ${plano.nome} (${plano.modalidade})`);
     botaoEscolher.textContent = "Escolher este plano";
 
-    item.append(titulo, detalhe, rotulo, botaoEscolher);
+    item.append(titulo, detalhe, descricao, rotulo, botaoEscolher);
     return item;
 }
 
@@ -303,7 +377,7 @@ function confirmarPlano() {
     estado.planoEmConfirmacaoId = null;
     desenhar();
 
-    // Depois de confirmar, o próximo passo é enviar o pedido: levamos o foco (e a tela) até o link
+    // Depois de confirmar, o próximo passo é enviar o pedido: levamos o foco até o link
     const linkWhatsapp = areaWhatsapp.querySelector("a");
     if (linkWhatsapp !== null) {
         linkWhatsapp.focus();
@@ -335,6 +409,7 @@ function tratarCliqueResultado(evento) {
         return;
     }
 
+    // Coerção explícita: dataset sempre devolve texto, então convertemos com Number()
     const id = Number(item.dataset.id);
     const acao = botao.dataset.acao;
 
