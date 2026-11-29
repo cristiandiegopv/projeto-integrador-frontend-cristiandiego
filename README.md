@@ -1,25 +1,90 @@
-# projeto-integrador-frontend-cristiandiego
+# Amanda Janine | Nutricionista
 
-Projeto acadêmico de portfólio profissional desenvolvido para apresentar a atuação de uma nutricionista recém-formada pela Unipê e em pós-graduação na área de saúde da mulher.
+Site profissional de Amanda Janine, nutricionista recém-formada pela Unipê e em pós-graduação em saúde da mulher. O público são futuras pacientes que querem conhecer as áreas de atuação, comparar os planos de acompanhamento (presencial e online) e entrar em contato. O objetivo é apresentar a profissional e levar a paciente do plano escolhido direto ao WhatsApp, com a mensagem pronta.
 
-## Objetivo e público
-O objetivo do site é apresentar de forma clara e acessível a formação, as competências e os planos disponíveis da profissional, além de trazer orientações alinhadas ao guia alimentar oficial. O público inclui pessoas interessadas em acompanhamento nutricional, especialmente na saúde da mulher, e contatos que buscam conhecer o trabalho da profissional.
+Projeto Integrador da disciplina de Desenvolvimento Front-end para Web.
 
-## Funcionalidades principais
-* Apresentação da nutricionista, sua formação e principais competências.
-* Exibição dos planos de acompanhamento disponíveis.
-* Seção informativa baseada no Guia Alimentar para a População Brasileira, do Ministério da Saúde.
-* Formulário de contato para mensagens e aproximação inicial.
+## Tecnologias
 
-## Como visualizar o projeto
-1. Baixe ou clone este repositório para o seu computador.
-2. Abra o arquivo `index.html` diretamente em qualquer navegador web (ou utilize a extensão Live Server no VS Code).
+- HTML5 semântico (`header`, `nav`, `main`, `section`, `footer`, `form`, `video`)
+- CSS3 (variáveis, Flexbox, Grid, estados de link, layout responsivo)
+- JavaScript puro, sem bibliotecas ou frameworks
 
-## Decisões éticas e profissionais
-* **Privacidade e consentimento:** O nome e a foto da profissional foram incluídos com autorização prévia, seguindo a lógica de consentimento da LGPD (Lei nº 13.709/2018), e o projeto busca evitar a coleta de dados excessivos ou desnecessários.
-* **Acessibilidade:** A referência à Lei Brasileira de Inclusão (Lei nº 13.146/2015, art. 63) orientou a preocupação em manter as informações legíveis em texto e acessíveis para diferentes públicos.
-* **Responsabilidade na saúde:** O conteúdo informativo prioriza uma linguagem clara e confiável, sem promessas exageradas.
+## Capturas de tela
 
-## Créditos e materiais externos
-* **Guia Alimentar para a População Brasileira (2ª ed.):** Ministério da Saúde — https://www.gov.br/saude/pt-br/assuntos/saude-brasil/publicacoes-para-promocao-a-saude/guia_alimentar_populacao_brasileira_2ed.pdf
-* **Normas e referências consultadas:** Lei nº 13.709/2018 (LGPD) e Lei nº 13.146/2015 (Lei Brasileira de Inclusão).
+**Desktop**
+
+![Página em desktop](assets/images/print_desktop.png)
+
+**Celular**
+
+![Página em celular](assets/images/print_celular.png)
+
+## Estrutura de pastas
+
+```
+projeto-integrador-frontend-cristiandiego/
+├── index.html
+├── sobre.html
+├── README.md
+├── .gitignore
+├── css/
+│   ├── reset.css
+│   └── style.css
+├── js/
+│   └── script.js
+└── assets/
+    ├── images/
+    └── videos/
+```
+
+## Como executar
+
+1. Clone o repositório: `git clone https://github.com/cristiandiegopv/projeto-integrador-frontend-cristiandiego`
+2. Abra a pasta no VS Code.
+3. Abra o `index.html` no navegador, ou use a extensão **Live Server** (botão direito no arquivo, "Open with Live Server").
+
+Não há instalação de dependências.
+
+## Funcionalidades
+
+- Menu de navegação com âncoras para cada seção
+- Áreas de atuação em grade responsiva
+- Tabelas dos planos presenciais e online
+- Escolha de plano: busca por nome, filtro por modalidade e filtro de planos mensais, com resumo atualizado
+- Painel de confirmação, lista "Seu pedido" e link para o WhatsApp com os planos escolhidos
+- Vídeo com formatos alternativos (WebM e MP4), poster e controles
+- Formulário de contato com validação nativa do HTML
+
+## Mapa dos requisitos
+
+| Requisito | Onde foi atendido |
+|---|---|
+| Grid com pseudo-classe estrutural e hover com `transform` | `css/style.css`: `.grade-areas`, `.grade-areas li:first-child` e `.grade-areas li:hover` |
+| Página legível em celular e desktop | `css/style.css`: bloco "Responsividade" (`.tabela-rolagem`, `main`, `img, video`); `index.html`: `meta viewport` |
+| Lógica: `if / else if / else` | `js/script.js`, função `classificarFaixa` |
+| Lógica: `switch` | `js/script.js`, função `descreverModalidade` |
+| Lógica: `for...of` com acumulador | `js/script.js`, função `somarPedido` |
+| Lógica: `while` | `js/script.js`, função `buscarPrimeiroPorModalidade` |
+| Comentário de planejamento | `js/script.js`, topo do arquivo |
+| Funções que processam e classificam | `js/script.js`: `calcularPrecoMensal` e `classificarFaixa` |
+| `Number()`, `const`/`let` e escopo local | `js/script.js`: `tratarCliqueResultado` (`Number`) e comentário em `calcularPrecoMensal` |
+| `map`, `filter` e `reduce` | `js/script.js`: `desenhar` (`map`, `filter`) e `calcularMediaMensal` (`reduce`) |
+| Elementos criados com `createElement`/`textContent` e classes CSS | `js/script.js`: `criarElementoPlano`, `criarElementoPedido`; `css/style.css`: `.faixa-*` |
+| Eventos (a): botão com `aria-pressed`/`aria-expanded` | `index.html`: `#botao-mensais`; `js/script.js`: `criarElementoPlano` |
+| Eventos (b): delegação de eventos | `js/script.js`, função `tratarCliqueResultado` |
+| Eventos (c): busca e filtro | `js/script.js`, função `iniciarFiltros` |
+| Eventos (d): resumo com `aria-live` | `index.html`: `#resumo` e `#resumo-pedido` |
+| Eventos (e): sem `innerHTML` com texto digitado | `js/script.js`: só `textContent` e `replaceChildren` |
+| Script no fim do `<body>` com `defer` | `index.html`, última linha antes de `</body>` |
+| Um único arquivo JavaScript | `js/script.js` |
+
+## Créditos
+
+- **Foto da Amanda Janine:** usada com autorização dela.
+- **Vídeo e poster:** baixados de um site de conteúdo sem direitos autorais, possivelmente gerado por IA. O endereço e a licença exata não foram registrados na época e não puderam ser confirmados depois. Por isso, em uma versão pública, o vídeo seria substituído por mídia própria ou de um banco com licença documentada.- **Layout:** paleta e estilo inspirados em um site de nutrição visto em um vídeo de referência.
+- **Fontes, ícones e bibliotecas:** nenhuma externa.
+
+## Autor
+
+Cristian Diego | RGM 48955817 | Análise e Desenvolvimento de Sistemas
